@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{SITE_TITLE}}</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <div></div>
+                <a href="admin.html" class="admin-link">管理员入口</a>
+            </div>
+            <h1 data-site-title>{{SITE_TITLE}}</h1>
+        </header>
+        
+        <div class="filter-section">
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-grade="预备年级">预备年级</button>
+                <button class="filter-btn" data-grade="初一年级">初一年级</button>
+                <button class="filter-btn" data-grade="初二年级">初二年级</button>
+                <button class="filter-btn" data-grade="其它栏目">其它栏目</button>
+            </div>
+        </div>
+        
+        <div id="subsitesList" class="subsites-grid">
+            <p class="loading">加载中...</p>
+        </div>
+    </div>
+    
+    <script src="site-settings.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
+

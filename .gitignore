@@ -1,0 +1,21 @@
+# 依赖
+node_modules/
+
+# 子网站内容（体积大，不入库）
+subsites/
+
+# 上传临时目录
+uploads/
+
+# 含凭据的数据文件，禁止入库
+website/data/admins.sqlite
+website/data/admins.sqlite-*
+website/data/config.json
+
+# 日志
+*.log
+
+# 临时 / 系统文件
+Thumbs.db
+desktop.ini
+*.tmp

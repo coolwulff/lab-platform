@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{SITE_TITLE}} - 管理后台</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page-title="管理后台">
+    <!-- 登录遮罩层 -->
+    <div id="loginOverlay" class="login-overlay" style="display: none;">
+        <div class="login-box">
+            <p class="site-name" data-site-title>{{SITE_TITLE}}</p>
+            <h2>管理员登录</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="adminUsername">用户名：</label>
+                    <input type="text" id="adminUsername" name="username" maxlength="64" autocomplete="username" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="adminPassword">密码：</label>
+                    <input type="password" id="adminPassword" name="password" autocomplete="current-password" required>
+                </div>
+                <div class="login-actions">
+                    <button type="submit" class="btn btn-primary">登录</button>
+                    <a href="index.html" class="btn btn-secondary">取消</a>
+                </div>
+            </form>
+            <div id="loginMessage" class="message"></div>
+        </div>
+    </div>
+    
+    <div class="container" id="adminContainer" style="display: none;">
+        <header>
+            <h1>管理后台</h1>
+            <p class="site-name" data-site-title>{{SITE_TITLE}}</p>
+            <div class="header-actions">
+                <span id="currentAdmin" class="current-admin"></span>
+                <a href="index.html" class="btn btn-secondary">返回首页</a>
+                <button id="siteSettingsBtn" class="btn btn-primary" type="button">网站标题</button>
+                <button id="addAdminBtn" class="btn btn-primary">添加管理员</button>
+                <button id="manageAdminsBtn" class="btn btn-secondary">管理员管理</button>
+                <button id="changePasswordBtn" class="btn btn-secondary">修改密码</button>
+                <button id="logoutBtn" class="btn btn-secondary">退出登录</button>
+            </div>
+        </header>
+        
+        <div class="admin-content">
+            <!-- 添加子网站部分 -->
+            <section class="add-subsite-section">
+                <h2>添加子网站</h2>
+                <div class="upload-section">
+                    <h3>第一步：上传整个文件夹</h3>
+                    <div class="form-group">
+                        <label for="fileInput">选择子网站文件夹：</label>
+                        <input type="file" id="fileInput" multiple webkitdirectory directory>
+                        <small>请直接选择整个子网站文件夹，系统会自动上传文件夹中的所有文件（包括子文件夹）</small>
+                        <div id="fileInfo" class="file-info" style="display: none;">
+                            <p>已选择文件夹，包含 <span id="fileCount">0</span> 个文件</p>
+                        </div>
+                    </div>
+                    <button id="uploadBtn" class="btn btn-primary">上传文件夹</button>
+                    <div id="uploadStatus" class="status-message"></div>
+                </div>
+                
+                <div class="info-section" id="infoSection" style="display: none;">
+                    <h3>第二步：设置子网站访问信息</h3>
+                    <form id="subsiteForm">
+                        <input type="hidden" id="uploadId">
+                        <div class="form-group">
+                            <label for="subsiteName">网站名称：</label>
+                            <input type="text" id="subsiteName" required placeholder="例如：数学学习网站">
+                            <small>用于在主页显示的网站名称</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="defaultPage">首页文件名：</label>
+                            <input type="text" id="defaultPage" required placeholder="例如: index.html">
+                            <small>用户点击网站时默认打开的网页文件名（相对于上传文件夹的根目录）</small>
+                            <div id="htmlFilesHint" class="html-files-hint" style="display: none;">
+                                <p>检测到的HTML文件：</p>
+                                <div id="htmlFilesList" class="html-files-list"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="grade">所属年级：</label>
+                            <select id="grade" required>
+                                <option value="">请选择年级</option>
+                                <option value="预备年级">预备年级</option>
+                                <option value="初一年级">初一年级</option>
+                                <option value="初二年级">初二年级</option>
+                                <option value="其它栏目">其它栏目</option>
+                            </select>
+                            <small>用于在主页按年级筛选显示</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary">保存并完成</button>
+                    </form>
+                    <div id="saveStatus" class="status-message"></div>
+                </div>
+            </section>
+            
+            <!-- 子网站列表 -->
+            <section class="subsites-list-section">
+                <h2>子网站列表</h2>
+                <div class="filter-section">
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-grade="预备年级">预备年级</button>
+                        <button class="filter-btn" data-grade="初一年级">初一年级</button>
+                        <button class="filter-btn" data-grade="初二年级">初二年级</button>
+                        <button class="filter-btn" data-grade="其它栏目">其它栏目</button>
+                    </div>
+                </div>
+                <div id="adminSubsitesList" class="subsites-table">
+                    <p class="loading">加载中...</p>
+                </div>
+            </section>
+        </div>
+    </div>
+    
+    <!-- 网站标题设置 -->
+    <div id="siteSettingsModal" class="modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="siteSettingsHeading">
+        <div class="modal-content">
+            <button id="closeSiteSettingsBtn" class="close settings-close" type="button" aria-label="关闭网站标题设置">&times;</button>
+            <h2 id="siteSettingsHeading">修改网站标题</h2>
+            <p class="admin-management-help">统一设置首页大标题及首页、登录页、管理页的浏览器标签标题。</p>
+            <form id="siteSettingsForm">
+                <div class="form-group">
+                    <label for="siteTitle">网站标题：</label>
+                    <input type="text" id="siteTitle" maxlength="100" required aria-describedby="siteTitleHelp" disabled>
+                    <small id="siteTitleHelp">最多100个字符，保存后刷新页面即可看到新标题。</small>
+                </div>
+                <button id="saveSiteTitleBtn" type="submit" class="btn btn-primary" disabled>保存标题</button>
+                <button id="cancelSiteSettingsBtn" type="button" class="btn btn-secondary">取消</button>
+            </form>
+            <div id="siteSettingsStatus" class="status-message" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <!-- 管理员列表和删除操作 -->
+    <div id="manageAdminsModal" class="modal" style="display: none;">
+        <div class="modal-content admins-modal-content">
+            <span class="close" onclick="closeManageAdminsModal()">&times;</span>
+            <h2>管理员管理</h2>
+            <p class="admin-management-help">可删除其他管理员，当前登录账号不能删除，且至少保留一个管理员。</p>
+            <button id="refreshAdminsBtn" class="btn btn-secondary" type="button">刷新列表</button>
+            <div id="adminsList" class="admins-list" aria-live="polite"></div>
+            <div id="manageAdminsStatus" class="status-message" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <!-- 添加管理员模态框 -->
+    <div id="addAdminModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close" onclick="closeAddAdminModal()">&times;</span>
+            <h2>添加管理员</h2>
+            <form id="addAdminForm">
+                <div class="form-group">
+                    <label for="newAdminUsername">用户名：</label>
+                    <input type="text" id="newAdminUsername" name="username" maxlength="64" autocomplete="off" required>
+                    <small>用户名最多64个字符，不能与现有管理员重复</small>
+                </div>
+                <div class="form-group">
+                    <label for="newAdminPassword">密码：</label>
+                    <input type="password" id="newAdminPassword" name="password" minlength="6" maxlength="72" autocomplete="new-password" required>
+                    <small>密码至少6个字符，最多72个UTF-8字节</small>
+                </div>
+                <div class="form-group">
+                    <label for="confirmAdminPassword">确认密码：</label>
+                    <input type="password" id="confirmAdminPassword" minlength="6" maxlength="72" autocomplete="new-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">添加管理员</button>
+            </form>
+            <div id="addAdminStatus" class="status-message" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <!-- 修改当前管理员密码模态框 -->
+    <div id="passwordModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close" onclick="closePasswordModal()">&times;</span>
+            <h2>修改密码</h2>
+            <form id="changePasswordForm">
+                <div class="form-group">
+                    <label for="oldPassword">原密码：</label>
+                    <input type="password" id="oldPassword" autocomplete="current-password" required>
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">新密码：</label>
+                    <input type="password" id="newPassword" minlength="6" maxlength="72" autocomplete="new-password" required>
+                    <small>密码至少6个字符，最多72个UTF-8字节</small>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">确认新密码：</label>
+                    <input type="password" id="confirmPassword" minlength="6" maxlength="72" autocomplete="new-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">修改</button>
+            </form>
+            <div id="passwordStatus" class="status-message"></div>
+        </div>
+    </div>
+    
+    <!-- 编辑子网站模态框 -->
+    <div id="editSubsiteModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditModal()">&times;</span>
+            <h2>编辑子网站</h2>
+            <form id="editSubsiteForm">
+                <input type="hidden" id="editSubsiteId">
+                <div class="form-group">
+                    <label for="editSubsiteName">网站名称：</label>
+                    <input type="text" id="editSubsiteName" required placeholder="例如：数学学习网站">
+                </div>
+                <div class="form-group">
+                    <label for="editDefaultPage">首页文件名：</label>
+                    <input type="text" id="editDefaultPage" required placeholder="例如: index.html">
+                    <small>用户点击网站时默认打开的网页文件名（相对于上传文件夹的根目录）</small>
+                </div>
+                <div class="form-group">
+                    <label for="editGrade">所属年级：</label>
+                    <select id="editGrade" required>
+                        <option value="">请选择年级</option>
+                        <option value="预备年级">预备年级</option>
+                        <option value="初一年级">初一年级</option>
+                        <option value="初二年级">初二年级</option>
+                        <option value="其它栏目">其它栏目</option>
+                    </select>
+                    <small>用于在主页按年级筛选显示</small>
+                </div>
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="editVisible" style="width: auto; cursor: pointer;">
+                        <span>在主页中显示</span>
+                    </label>
+                    <small>取消勾选后，该子网站将不会在主页显示，但数据不会删除</small>
+                </div>
+                <button type="submit" class="btn btn-primary">保存修改</button>
+            </form>
+            <div id="editStatus" class="status-message"></div>
+        </div>
+    </div>
+    
+    <script src="site-settings.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
+
